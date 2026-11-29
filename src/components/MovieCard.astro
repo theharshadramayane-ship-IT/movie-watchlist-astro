@@ -1,0 +1,35 @@
+---
+interface Props {
+  movie: {
+    id: string;
+    title: string;
+    type: string;
+    year: number;
+    genre: string;
+    rating: number;
+    poster: string;
+    description: string;
+  };
+}
+
+const { movie } = Astro.props;
+---
+
+<div class="bg-gray-800 rounded-lg overflow-hidden shadow-lg transition-transform hover:scale-105">
+  <img src={movie.poster} alt={movie.title} class="w-full h-64 object-cover" />
+  <div class="p-4">
+    <div class="flex justify-between items-start mb-2">
+      <h3 class="text-lg font-bold text-white truncate">{movie.title}</h3>
+      <span class="text-yellow-400 font-bold flex items-center gap-1">
+        ⭐ {movie.rating}
+      </span>
+    </div>
+    <div class="flex justify-between text-sm text-gray-400 mb-3">
+      <span>{movie.year}</span>
+      <span class="bg-gray-700 px-2 py-0.5 rounded text-xs">{movie.type}</span>
+    </div>
+    <button class="w-full bg-blue-600 hover:bg-blue-500 text-white py-1.5 rounded transition-colors text-sm font-medium">
+      + Watchlist
+    </button>
+  </div>
+</div>
