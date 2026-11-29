@@ -1,0 +1,81 @@
+---
+import Layout from '../layouts/Layout.astro';
+import moviesData from '../data/movies.json';
+
+const allMovies = moviesData;
+---
+
+<Layout>
+	<main class="container mx-auto p-4 max-w-6xl">
+		<div class="flex items-center justify-between mt-10 mb-8">
+			<h1 class="text-3xl font-bold">My Watchlist</h1>
+			<a href="/" class="text-blue-400 hover:text-blue-300">&larr; Back to Home</a>
+		</div>
+		
+		<p id="empty-message" class="text-center text-gray-400 mt-10 hidden">
+			Your watchlist is empty. Go to the <a href="/" class="text-blue-400 underline">Home page</a> to add some movies!
+		</p>
+
+		<div id="dynamic-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+	</main>
+</Layout>
+
+<script id="all-movies-data" type="application/json" set:html={JSON.stringify(allMovies)}></script>
+
+<script>
+	const savedWatchlist = JSON.parse(localStorage.getItem('myWatchlist') || '[]');
+	const dynamicGrid = document.getElementById('dynamic-grid');
+	const emptyMessage = document.getElementById('empty-message');
+	
+	// Get the movie data from the script tag we created above
+	const movieDataScript = document.getElementById('all-movies-data');
+	const allMovies = movieDataScript ? JSON.parse(movieDataScript.innerHTML) : [];
+
+	if (savedWatchlist.length === 0) {
+		emptyMessage?.classList.remove('hidden');
+	} else {
+		// Filter our full movie list to only include saved ones
+		const watchlistMovies = allMovies.filter((movie: any) => savedWatchlist.includes(movie.id));
+
+		// Create HTML for each card
+		watchlistMovies.forEach((movie: any) => {
+			const cardHTML = `
+				<div class="block bg-gray-800 rounded-lg overflow-hidden shadow-lg transition-transform hover:scale-105 cursor-pointer relative group" data-movie-id="${movie.id}">
+					<a href="/movie/${movie.id}" class="block">
+						<img src="${movie.poster}" alt="${movie.title}" class="w-full h-64 object-cover" />
+					</a>
+					<div class="p-4">
+						<div class="flex justify-between items-start mb-2">
+							<h3 class="text-lg font-bold text-white truncate">${movie.title}</h3>
+							<span class="text-yellow-400 font-bold flex items-center gap-1">⭐ ${movie.rating}</span>
+						</div>
+						<div class="flex justify-between text-sm text-gray-400 mb-3">
+							<span>${movie.year}</span>
+							<span class="bg-gray-700 px-2 py-0.5 rounded text-xs">${movie.type}</span>
+						</div>
+						<button class="remove-btn w-full bg-red-600 hover:bg-red-500 text-white py-1.5 rounded transition-colors text-sm font-medium text-center" data-id="${movie.id}">
+							Remove
+						</button>
+					</div>
+				</div>
+			`;
+			dynamicGrid?.insertAdjacentHTML('beforeend', cardHTML);
+		});
+
+		// Add remove functionality
+		const removeBtns = document.querySelectorAll('.remove-btn');
+		removeBtns.forEach((btn) => {
+			btn.addEventListener('click', (e) => {
+				e.preventDefault();
+				const movieId = (e.target as HTMLButtonElement).getAttribute('data-id');
+				if (movieId) {
+					// Remove from localStorage
+					const newWatchlist = savedWatchlist.filter((id: string) => id !== movieId);
+					localStorage.setItem('myWatchlist', JSON.stringify(newWatchlist));
+					// Reload page to reflect changes
+					window.location.reload();
+				}
+			});
+		});
+	}
+</script>
