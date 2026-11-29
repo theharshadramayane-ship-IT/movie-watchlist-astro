@@ -33,10 +33,54 @@ const { movie } = Astro.props;
 					{movie.description}
 				</p>
 				
-				<button class="bg-blue-600 hover:bg-blue-500 text-white py-2 px-6 rounded transition-colors self-start font-medium">
+				<!-- We add an ID to this button for JS targeting -->
+				<button id="detail-watchlist-btn" data-id={movie.id} class="bg-blue-600 hover:bg-blue-500 text-white py-2 px-6 rounded transition-colors self-start font-medium">
 					+ Add to Watchlist
 				</button>
 			</div>
 		</div>
 	</main>
 </Layout>
+
+<script>
+	// Wait for the DOM to load
+	document.addEventListener('DOMContentLoaded', () => {
+		const btn = document.getElementById('detail-watchlist-btn') as HTMLButtonElement;
+		if (!btn) return;
+
+		const movieId = btn.getAttribute('data-id');
+		let savedWatchlist = JSON.parse(localStorage.getItem('myWatchlist') || '[]');
+
+		// Function to update visual state
+		const updateButton = (isSaved: boolean) => {
+			if (isSaved) {
+				btn.textContent = '✓ In Watchlist';
+				btn.classList.remove('bg-blue-600', 'hover:bg-blue-500');
+				btn.classList.add('bg-green-600', 'hover:bg-green-500');
+			} else {
+				btn.textContent = '+ Add to Watchlist';
+				btn.classList.remove('bg-green-600', 'hover:bg-green-500');
+				btn.classList.add('bg-blue-600', 'hover:bg-blue-500');
+			}
+		};
+
+		// Check initial state
+		if (movieId && savedWatchlist.includes(movieId)) {
+			updateButton(true);
+		}
+
+		// Toggle logic
+		btn.addEventListener('click', () => {
+			if (movieId) {
+				if (savedWatchlist.includes(movieId)) {
+					savedWatchlist = savedWatchlist.filter((id: string) => id !== movieId);
+					updateButton(false);
+				} else {
+					savedWatchlist.push(movieId);
+					updateButton(true);
+				}
+				localStorage.setItem('myWatchlist', JSON.stringify(savedWatchlist));
+			}
+		});
+	});
+</script>
