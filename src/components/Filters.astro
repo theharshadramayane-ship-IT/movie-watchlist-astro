@@ -1,0 +1,29 @@
+---
+// We don't need any frontmatter logic here yet.
+---
+
+<div class="mb-8 flex flex-col md:flex-row gap-4 justify-center items-center bg-gray-800 p-4 rounded-lg shadow-md">
+  
+  <!-- Search Input -->
+  <input 
+    type="text" 
+    id="search-input"
+    placeholder="Search by title..." 
+    class="w-full md:w-1/2 p-2 rounded bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+  />
+
+  <!-- Type Filter -->
+  <select id="type-filter" class="w-full md:w-1/4 p-2 rounded bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <option value="All">All Types</option>
+    <option value="Movie">Movies</option>
+    <option value="Series">Series</option>
+  </select>
+
+  <!-- Status Filter -->
+  <select id="status-filter" class="w-full md:w-1/4 p-2 rounded bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <option value="All">All Status</option>
+    <option value="Watched">Watched</option>
+    <option value="To Watch">To Watch</option>
+  </select>
+
+</div>
