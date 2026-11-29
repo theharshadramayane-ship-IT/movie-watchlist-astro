@@ -6,17 +6,22 @@ const allMovies = moviesData;
 ---
 
 <Layout>
-	<main class="container mx-auto p-4 max-w-6xl">
-		<div class="flex items-center justify-between mt-10 mb-8">
-			<h1 class="text-3xl font-bold">My Watchlist</h1>
-			<a href="/" class="text-blue-400 hover:text-blue-300">&larr; Back to Home</a>
+	<main class="container mx-auto px-4 py-8 max-w-7xl">
+		<div class="flex flex-col sm:flex-row items-center justify-between mb-10 gap-4">
+			<div>
+				<h1 class="text-3xl md:text-4xl font-extrabold text-white">My Watchlist</h1>
+				<p class="text-gray-400 mt-1">Movies and series you've saved to watch later.</p>
+			</div>
+			<a href="/" class="bg-gray-800 hover:bg-gray-700 text-white px-5 py-2.5 rounded-lg border border-gray-700 transition-colors text-sm font-medium">
+				Browse Movies
+			</a>
 		</div>
 		
-		<p id="empty-message" class="text-center text-gray-400 mt-10 hidden">
-			Your watchlist is empty. Go to the <a href="/" class="text-blue-400 underline">Home page</a> to add some movies!
+		<p id="empty-message" class="text-center text-gray-400 mt-20 text-lg hidden">
+			Your watchlist is empty. Go to the <a href="/" class="text-blue-400 hover:underline">Home page</a> to add some movies!
 		</p>
 
-		<div id="dynamic-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+		<div id="dynamic-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6"></div>
 	</main>
 </Layout>
 
@@ -27,34 +32,31 @@ const allMovies = moviesData;
 	const dynamicGrid = document.getElementById('dynamic-grid');
 	const emptyMessage = document.getElementById('empty-message');
 	
-	// Get the movie data from the script tag we created above
 	const movieDataScript = document.getElementById('all-movies-data');
 	const allMovies = movieDataScript ? JSON.parse(movieDataScript.innerHTML) : [];
 
 	if (savedWatchlist.length === 0) {
 		emptyMessage?.classList.remove('hidden');
 	} else {
-		// Filter our full movie list to only include saved ones
 		const watchlistMovies = allMovies.filter((movie: any) => savedWatchlist.includes(movie.id));
 
-		// Create HTML for each card
 		watchlistMovies.forEach((movie: any) => {
 			const cardHTML = `
-				<div class="block bg-gray-800 rounded-lg overflow-hidden shadow-lg transition-transform hover:scale-105 cursor-pointer relative group" data-movie-id="${movie.id}">
+				<div class="block bg-gray-800 rounded-lg overflow-hidden shadow-lg transition-transform hover:scale-105 cursor-pointer relative group border border-gray-700" data-movie-id="${movie.id}">
 					<a href="/movie/${movie.id}" class="block">
 						<img src="${movie.poster}" alt="${movie.title}" class="w-full h-64 object-cover" />
 					</a>
 					<div class="p-4">
 						<div class="flex justify-between items-start mb-2">
-							<h3 class="text-lg font-bold text-white truncate">${movie.title}</h3>
-							<span class="text-yellow-400 font-bold flex items-center gap-1">⭐ ${movie.rating}</span>
+							<h3 class="text-lg font-bold text-white truncate pr-2">${movie.title}</h3>
+							<span class="text-yellow-400 font-bold flex items-center gap-1 whitespace-nowrap">⭐ ${movie.rating}</span>
 						</div>
 						<div class="flex justify-between text-sm text-gray-400 mb-3">
 							<span>${movie.year}</span>
 							<span class="bg-gray-700 px-2 py-0.5 rounded text-xs">${movie.type}</span>
 						</div>
-						<button class="remove-btn w-full bg-red-600 hover:bg-red-500 text-white py-1.5 rounded transition-colors text-sm font-medium text-center" data-id="${movie.id}">
-							Remove
+						<button class="remove-btn w-full bg-red-900/50 hover:bg-red-600 text-red-200 hover:text-white py-1.5 rounded transition-colors text-sm font-medium text-center border border-red-800 hover:border-red-500" data-id="${movie.id}">
+							Remove from Watchlist
 						</button>
 					</div>
 				</div>
@@ -62,17 +64,14 @@ const allMovies = moviesData;
 			dynamicGrid?.insertAdjacentHTML('beforeend', cardHTML);
 		});
 
-		// Add remove functionality
 		const removeBtns = document.querySelectorAll('.remove-btn');
 		removeBtns.forEach((btn) => {
 			btn.addEventListener('click', (e) => {
 				e.preventDefault();
 				const movieId = (e.target as HTMLButtonElement).getAttribute('data-id');
 				if (movieId) {
-					// Remove from localStorage
 					const newWatchlist = savedWatchlist.filter((id: string) => id !== movieId);
 					localStorage.setItem('myWatchlist', JSON.stringify(newWatchlist));
-					// Reload page to reflect changes
 					window.location.reload();
 				}
 			});
