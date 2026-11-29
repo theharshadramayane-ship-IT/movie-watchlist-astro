@@ -15,14 +15,14 @@ interface Props {
 const { movie } = Astro.props;
 ---
 
-<div class="block bg-gray-800 rounded-lg overflow-hidden shadow-lg transition-transform hover:scale-105 relative group" data-movie-id={movie.id}>
-  <a href={`/movie/${movie.id}`} class="block">
-    <img src={movie.poster} alt={movie.title} class="w-full h-64 object-cover" />
+<div class="block bg-gray-800 rounded-lg overflow-hidden shadow-lg transition-transform hover:scale-105 relative group border border-gray-700" data-movie-id={movie.id}>
+  <a href={`/movie/${movie.id}`} class="block" aria-label={`View details for ${movie.title}`}>
+    <img src={movie.poster} alt={`Poster of ${movie.title}`} class="w-full h-64 object-cover" />
   </a>
   <div class="p-4">
     <div class="flex justify-between items-start mb-2">
-      <h3 class="text-lg font-bold text-white truncate">{movie.title}</h3>
-      <span class="text-yellow-400 font-bold flex items-center gap-1">
+      <h3 class="text-lg font-bold text-white truncate" title={movie.title}>{movie.title}</h3>
+      <span class="text-yellow-400 font-bold flex items-center gap-1" title={`Rating: ${movie.rating} out of 10`}>
         ⭐ {movie.rating}
       </span>
     </div>
@@ -32,10 +32,19 @@ const { movie } = Astro.props;
     </div>
     
     <div class="flex gap-2">
-      <button class="watchlist-btn flex-1 bg-blue-600 hover:bg-blue-500 text-white py-1.5 rounded transition-colors text-sm font-medium text-center" data-id={movie.id}>
+      <button 
+        class="watchlist-btn flex-1 bg-blue-600 hover:bg-blue-500 text-white py-1.5 rounded transition-colors text-sm font-medium text-center" 
+        data-id={movie.id}
+        aria-label={`Add ${movie.title} to watchlist`}
+      >
         + Watchlist
       </button>
-      <button class="watched-btn px-3 bg-gray-700 hover:bg-gray-600 text-white py-1.5 rounded transition-colors text-sm font-medium" data-id={movie.id} title="Mark as Watched">
+      <button 
+        class="watched-btn px-3 bg-gray-700 hover:bg-gray-600 text-white py-1.5 rounded transition-colors text-sm font-medium" 
+        data-id={movie.id} 
+        title="Mark as Watched"
+        aria-label={`Mark ${movie.title} as watched`}
+      >
         👁️
       </button>
     </div>
