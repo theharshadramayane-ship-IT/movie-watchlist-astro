@@ -15,7 +15,7 @@ const movies = moviesData;
 
 		<div id="movie-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
 			{movies.map((movie) => (
-				<div class="movie-item" data-title={movie.title.toLowerCase()} data-type={movie.type}>
+				<div class="movie-item" data-title={movie.title.toLowerCase()} data-type={movie.type} data-id={movie.id}>
 					<MovieCard movie={movie} />
 				</div>
 			))}
@@ -26,24 +26,43 @@ const movies = moviesData;
 </Layout>
 
 <script>
+	// --- State ---
+	let savedWatchlist = JSON.parse(localStorage.getItem('myWatchlist') || '[]');
+	let watchedMovies = JSON.parse(localStorage.getItem('watchedMovies') || '[]');
+
+	// --- Elements ---
 	const searchInput = document.getElementById('search-input') as HTMLInputElement;
 	const typeFilter = document.getElementById('type-filter') as HTMLSelectElement;
+	const statusFilter = document.getElementById('status-filter') as HTMLSelectElement;
 	const movieItems = document.querySelectorAll('.movie-item');
 	const noResults = document.getElementById('no-results');
+	const watchlistBtns = document.querySelectorAll('.watchlist-btn');
+	const watchedBtns = document.querySelectorAll('.watched-btn');
 
+	// --- Filter Logic ---
 	function filterMovies() {
 		const searchTerm = searchInput?.value.toLowerCase() || '';
 		const typeValue = typeFilter?.value || 'All';
+		const statusValue = statusFilter?.value || 'All';
 		let visibleCount = 0;
 
 		movieItems.forEach((item) => {
 			const title = item.getAttribute('data-title') || '';
 			const type = item.getAttribute('data-type') || '';
+			const id = item.getAttribute('data-id') || '';
 
 			const matchesSearch = title.includes(searchTerm);
 			const matchesType = typeValue === 'All' || type === typeValue;
+			
+			// Status Logic
+			let matchesStatus = true;
+			if (statusValue === 'Watched') {
+				matchesStatus = watchedMovies.includes(id);
+			} else if (statusValue === 'To Watch') {
+				matchesStatus = !watchedMovies.includes(id);
+			}
 
-			if (matchesSearch && matchesType) {
+			if (matchesSearch && matchesType && matchesStatus) {
 				(item as HTMLElement).style.display = 'block';
 				visibleCount++;
 			} else {
@@ -60,13 +79,12 @@ const movies = moviesData;
 
 	searchInput?.addEventListener('input', filterMovies);
 	typeFilter?.addEventListener('change', filterMovies);
+	statusFilter?.addEventListener('change', filterMovies);
 
-	const watchlistBtns = document.querySelectorAll('.watchlist-btn');
-	let savedWatchlist = JSON.parse(localStorage.getItem('myWatchlist') || '[]');
-
-	function updateButtonVisuals(btn: HTMLButtonElement, isSaved: boolean) {
+	// --- Watchlist Logic ---
+	function updateWatchlistBtn(btn: HTMLButtonElement, isSaved: boolean) {
 		if (isSaved) {
-			btn.textContent = '✓ In Watchlist';
+			btn.textContent = '✓ Saved';
 			btn.classList.remove('bg-blue-600', 'hover:bg-blue-500');
 			btn.classList.add('bg-green-600', 'hover:bg-green-500');
 		} else {
@@ -79,23 +97,55 @@ const movies = moviesData;
 	watchlistBtns.forEach((btn) => {
 		const btnElement = btn as HTMLButtonElement;
 		const id = btnElement.getAttribute('data-id');
-		if (id && savedWatchlist.includes(id)) {
-			updateButtonVisuals(btnElement, true);
-		}
+		if (id && savedWatchlist.includes(id)) updateWatchlistBtn(btnElement, true);
 
 		btnElement.addEventListener('click', (e) => {
 			e.preventDefault(); 
 			const movieId = btnElement.getAttribute('data-id');
-			
 			if (movieId) {
 				if (savedWatchlist.includes(movieId)) {
 					savedWatchlist = savedWatchlist.filter((savedId: string) => savedId !== movieId);
-					updateButtonVisuals(btnElement, false);
+					updateWatchlistBtn(btnElement, false);
 				} else {
 					savedWatchlist.push(movieId);
-					updateButtonVisuals(btnElement, true);
+					updateWatchlistBtn(btnElement, true);
 				}
 				localStorage.setItem('myWatchlist', JSON.stringify(savedWatchlist));
+			}
+		});
+	});
+
+	// --- Watched Status Logic ---
+	function updateWatchedBtn(btn: HTMLButtonElement, isWatched: boolean) {
+		if (isWatched) {
+			btn.classList.remove('bg-gray-700', 'hover:bg-gray-600');
+			btn.classList.add('bg-purple-600', 'hover:bg-purple-500');
+			btn.title = "Mark as Unwatched";
+		} else {
+			btn.classList.remove('bg-purple-600', 'hover:bg-purple-500');
+			btn.classList.add('bg-gray-700', 'hover:bg-gray-600');
+			btn.title = "Mark as Watched";
+		}
+	}
+
+	watchedBtns.forEach((btn) => {
+		const btnElement = btn as HTMLButtonElement;
+		const id = btnElement.getAttribute('data-id');
+		if (id && watchedMovies.includes(id)) updateWatchedBtn(btnElement, true);
+
+		btnElement.addEventListener('click', (e) => {
+			e.preventDefault();
+			const movieId = btnElement.getAttribute('data-id');
+			if (movieId) {
+				if (watchedMovies.includes(movieId)) {
+					watchedMovies = watchedMovies.filter((savedId: string) => savedId !== movieId);
+					updateWatchedBtn(btnElement, false);
+				} else {
+					watchedMovies.push(movieId);
+					updateWatchedBtn(btnElement, true);
+				}
+				localStorage.setItem('watchedMovies', JSON.stringify(watchedMovies));
+				filterMovies(); // Re-run filter if "To Watch" is selected
 			}
 		});
 	});

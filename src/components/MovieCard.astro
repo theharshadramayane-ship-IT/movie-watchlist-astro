@@ -15,7 +15,7 @@ interface Props {
 const { movie } = Astro.props;
 ---
 
-<div class="block bg-gray-800 rounded-lg overflow-hidden shadow-lg transition-transform hover:scale-105 cursor-pointer relative group" data-movie-id={movie.id}>
+<div class="block bg-gray-800 rounded-lg overflow-hidden shadow-lg transition-transform hover:scale-105 relative group" data-movie-id={movie.id}>
   <a href={`/movie/${movie.id}`} class="block">
     <img src={movie.poster} alt={movie.title} class="w-full h-64 object-cover" />
   </a>
@@ -30,9 +30,14 @@ const { movie } = Astro.props;
       <span>{movie.year}</span>
       <span class="bg-gray-700 px-2 py-0.5 rounded text-xs">{movie.type}</span>
     </div>
-    <!-- We change this to a button for the toggle -->
-    <button class="watchlist-btn w-full bg-blue-600 hover:bg-blue-500 text-white py-1.5 rounded transition-colors text-sm font-medium text-center" data-id={movie.id}>
-      + Watchlist
-    </button>
+    
+    <div class="flex gap-2">
+      <button class="watchlist-btn flex-1 bg-blue-600 hover:bg-blue-500 text-white py-1.5 rounded transition-colors text-sm font-medium text-center" data-id={movie.id}>
+        + Watchlist
+      </button>
+      <button class="watched-btn px-3 bg-gray-700 hover:bg-gray-600 text-white py-1.5 rounded transition-colors text-sm font-medium" data-id={movie.id} title="Mark as Watched">
+        👁️
+      </button>
+    </div>
   </div>
 </div>
