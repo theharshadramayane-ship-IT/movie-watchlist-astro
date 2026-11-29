@@ -1,5 +1,33 @@
 # Astro Starter Kit: Minimal
 
+
+
+
+# 🎬 Movie Watchlist
+
+A fast, responsive movie and series tracking web app built with **Astro** and **Tailwind CSS**.
+
+## 🌟 Features
+
+- **Search & Filter:** Find movies by title, type (Movie/Series), and watched status.
+- **Watchlist:** Save movies to your personal watchlist using browser `localStorage`.
+- **Watched Status:** Mark movies as watched to keep track of what you've seen.
+- **Responsive Design:** Looks great on mobile, tablet, and desktop.
+- **Detailed View:** Click any movie to see its description, rating, and details.
+
+## 🚀 Tech Stack
+
+- **Framework:** [Astro](https://astro.build/)
+- **Styling:** [Tailwind CSS](https://tailwindcss.com/)
+- **State Management:** Vanilla JavaScript (`localStorage`)
+- **Data:** Local JSON file (ready to be replaced with an API backend in the future)
+
+## 🛠️ Running Locally
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/theharshadramayane-ship-IT/movie-watchlist-astro.git
+   
 ```sh
 npm create astro@latest -- --template minimal
 ```
